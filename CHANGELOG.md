@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.4](https://github.com/bluelovers/find-py/compare/find-py-cli@1.0.3...find-py-cli@1.0.4) (2026-12-16)
+
+
+
+### ✨　Features
+
+* **cli:** 實作 dry-run 模式以支援指令預覽 ([48470d9](https://github.com/bluelovers/find-py/commit/48470d97e1ccb8e405468036dd091c9b02fc4a32))
+* **cli:** 新增 run 子指令以支援 Python/uv 執行環境轉發 ([affcf41](https://github.com/bluelovers/find-py/commit/affcf41d647e9a2efe40781ed5fa90baad511e33))
+* **cli:** 新增 pip 子指令以支援參數轉發 ([c24f535](https://github.com/bluelovers/find-py/commit/c24f535b0e40836d8a6ef2f037ecd4a4bc569639))
+
+
+### 📦　Code Refactoring
+
+* **cli:** 抽象化子指令轉發邏輯以減少重複程式碼 ([c2a80f6](https://github.com/bluelovers/find-py/commit/c2a80f6e9dd015bf113d023fc447e4498c0b8dda))
+* **cli:** 使用列舉型別優化指令判斷並優化 dry-run 提示 ([d03d29a](https://github.com/bluelovers/find-py/commit/d03d29a753ff8ace3c2b1e0ac658d8d56d8252e4))
+* **cli:** 抽象化方案選擇邏輯至獨立模組 ([e9333ae](https://github.com/bluelovers/find-py/commit/e9333aee0d74a0112fa8cbd03e1c71bf85088261))
+
+
+### 📚　Documentation
+
+* **readme:** 更新說明文件以包含 run 子指令與參數說明 ([c91868b](https://github.com/bluelovers/find-py/commit/c91868bddd81674823602998ab5a466749b69401))
+
+
+### 🛠　Build System
+
+* update build ([4fe5067](https://github.com/bluelovers/find-py/commit/4fe506711f8389cae209d3d094343ff167f40d1d))
+
+
+
 ## [1.0.3](https://github.com/bluelovers/find-py/compare/find-py-cli@1.0.2...find-py-cli@1.0.3) (2026-12-16)
 
 
