@@ -10,7 +10,7 @@ import {
 	ITSOmitIndexSignatures,
 } from 'ts-type'
 
-/** 定義 CLI 選項 (CLI Options)：僅本套件自有行為，不轉發任何外部指令 */
+/** 定義 CLI 選項 (CLI Options)：僅本套件自有行為；對外轉發僅由 pip 子指令承接 `--` 之後的參數 */
 export function setupToYargs<const T>(yargs: Argv<T>)
 {
 	const _return = yargs
@@ -25,6 +25,10 @@ export function setupToYargs<const T>(yargs: Argv<T>)
 		.option('interactive', {
 			boolean: true,
 			describe: 'Force enable or disable interactive prompts',
+		})
+		.option('yes', {
+			boolean: true,
+			describe: 'Skip the pip scheme prompt on the uv pip route; use the detected uv pip',
 		})
 		.option('verbose', {
 			boolean: true,
@@ -69,8 +73,24 @@ export function parseCliArgs(args: readonly string[]): IFindPyParsedYargs
 		yargs([...args])
 			.parserConfiguration({
 				'unknown-options-as-args': true,
+				/** `--` 之後的參數收納於 `--`，不經解析，與本 CLI 的選項完全隔離 */
+				'populate--': true,
 			})
 			.help(false)
 			.version(false),
 	).parseSync()
+}
+
+/**
+ * 取得 `--` 之後的轉發參數 (Forwarded Args)：該區段不經 yargs 解析，
+ * 供 pip 子指令原樣轉發，確保不與本 CLI 的選項互相影響
+ *
+ * @param parsed - yargs 解析結果
+ * @returns `--` 之後的參數序列，未使用 `--` 為空陣列
+ */
+export function getFindPyForwardedArgs(parsed: IFindPyParsedYargs): string[]
+{
+	const forwarded = (parsed as unknown as { '--'?: unknown })['--']
+
+	return Array.isArray(forwarded) ? forwarded.map(String) : []
 }

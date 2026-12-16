@@ -7,9 +7,14 @@ import {
 	printFindPyResult,
 } from '../lib/cli/print'
 import {
+	forwardFindPyPip,
+	resolveFindPyPipOption,
+} from '../lib/cli/pip'
+import {
 	resolveFindPyCwd,
 } from '../lib/cli/tty-interactive'
 import {
+	getFindPyForwardedArgs,
 	parseCliArgs,
 } from '../lib/cli/yargs-setting'
 
@@ -25,6 +30,25 @@ async function main(): Promise<void>
 		ignoreEnv: parsed['ignore-env'] === true,
 		disableInspect: parsed['disable-inspect'] === true,
 	})
+
+	/** pip 子指令：轉發參數予偵測到的 pip 方案，不輸出偵測報告 */
+	if (parsed._[0] === 'pip')
+	{
+		const option = await resolveFindPyPipOption(parsed, result)
+
+		if (!option)
+		{
+			process.exit(1)
+		}
+
+		/** 未使用 `--` 時以位置令牌接手，兩者一併轉發 */
+		const forwarded = [
+			...parsed._.slice(1).map(String),
+			...getFindPyForwardedArgs(parsed),
+		]
+
+		process.exit(await forwardFindPyPip(cwd, option, forwarded))
+	}
 
 	/** 未指定 verbose 時不報告未命中的探測，避免輸出被 miss 項目淹沒 */
 	const output: IFindPyResult = parsed.verbose

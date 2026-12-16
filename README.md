@@ -56,12 +56,37 @@ node --run bin:self:ts -- --cwd <path>
 | `--json` | off | Print the result as pure JSON (disables interactive prompts) |
 | `--verbose` | off | Report missed probes; without it only found probes are reported |
 | `--interactive` / `--no-interactive` | auto | Force enable/disable the interactive prompt (auto: CI and non-TTY are non-interactive) |
+| `--yes` | off | Skip the pip scheme prompt on the uv pip route; the detected `uv pip` is used |
 | `--ignore-env` | off | Do not prefer env vars; upward search runs first |
 | `--allow-system` / `--no-allow-system` | off | Detect top-level installs on the system drive derived from home |
 | `--allow-exec` / `--no-allow-exec` | on | Allow running `python` as a last resort |
 | `--disable-inspect` | off | Do not run python/uv to report version, usability and architecture |
 
 Environment variable: `FIND_PY_DISABLE_INTERACTIVE=1` overrides all interactive settings (highest priority).
+
+## Forward pip
+
+Run `pip` as a subcommand to forward arguments to the detected pip scheme. Everything after `--` is passed to pip untouched, so CLI options and pip options never collide:
+
+```bash
+npx find-py-cli pip -- install requests
+ynpx find-py-cli --cwd D:\project pip -- install -r requirements.txt
+```
+
+The effective `cwd` and the exact command are printed before running it (spawned without a shell, exit code is propagated):
+
+```text
+cwd: D:\sd-forge\extensions\sd-webui-agent-scheduler
+$ C:/Users/user/AppData/Local/Microsoft/WinGet/Packages/astral-sh.uv_.../uv.exe pip install requests
+```
+
+Scheme selection:
+
+| Detected `pip` | Options | Behaviour |
+| --- | --- | --- |
+| `uv pip` | `uv pip` + `python -m pip` | interactive: prompt (detected one preselected; `--yes` skips it); non-interactive: run the detected `uv pip` |
+| `python -m pip` | `python -m pip` | run directly — a single option is never prompted |
+| `null` | every detected uv and python (project / env / system probes, independent of venv) | interactive: prompt; non-interactive: print the options and exit 1 |
 
 ## Output
 
