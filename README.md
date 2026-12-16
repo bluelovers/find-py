@@ -56,7 +56,8 @@ node --run bin:self:ts -- --cwd <path>
 | `--json` | off | Print the result as pure JSON (disables interactive prompts) |
 | `--verbose` | off | Report missed probes; without it only found probes are reported |
 | `--interactive` / `--no-interactive` | auto | Force enable/disable the interactive prompt (auto: CI and non-TTY are non-interactive) |
-| `--yes` | off | Skip the pip scheme prompt on the uv pip route; the detected `uv pip` is used |
+| `--yes` | off | Skip the pip scheme prompt on the uv pip route and the run prompt when both uv and python are detected; the uv scheme is used |
+| `--dry-run` | off | Print the forwarded command (`pip` / `run`) without executing it |
 | `--ignore-env` | off | Do not prefer env vars; upward search runs first |
 | `--allow-system` / `--no-allow-system` | off | Detect top-level installs on the system drive derived from home |
 | `--allow-exec` / `--no-allow-exec` | on | Allow running `python` as a last resort |
@@ -87,6 +88,30 @@ Scheme selection:
 | `uv pip` | `uv pip` + `python -m pip` | interactive: prompt (detected one preselected; `--yes` skips it); non-interactive: run the detected `uv pip` |
 | `python -m pip` | `python -m pip` | run directly — a single option is never prompted |
 | `null` | every detected uv and python (project / env / system probes, independent of venv) | interactive: prompt; non-interactive: print the options and exit 1 |
+
+## Forward run
+
+Run `run` as a subcommand to execute a command with the detected environment: `uv` runs it as `uv run <argv>`, otherwise it executes as `python <argv>`. Arguments after `run` are forwarded to the command, and everything after `--` is appended untouched, so CLI options and command arguments never collide:
+
+```bash
+npx find-py-cli run --with requests scanner.py ./models
+ynpx find-py-cli --cwd D:\sd-forge run --with requests scanner.py ./models
+```
+
+The effective `cwd` and the exact command are printed before running it (spawned without a shell, exit code is propagated):
+
+```text
+cwd: D:\sd-forge
+$ C:/Users/user/AppData/Local/Microsoft/WinGet/Packages/astral-sh.uv_.../uv.exe run --with requests scanner.py ./models
+```
+
+Scheme selection:
+
+| Detected `uv` / `python` | Options | Behaviour |
+| --- | --- | --- |
+| both | `uv run` + `python` | interactive: prompt (uv preselected; `--yes` skips it); non-interactive: run `uv run` |
+| only `uv` or only `python` | that one | run directly — a single option is never prompted |
+| neither | every detected uv and python (project / env / system probes, independent of venv) | interactive: prompt with no preselection — an explicit choice is required; non-interactive: print the options and exit 1 |
 
 ## Output
 

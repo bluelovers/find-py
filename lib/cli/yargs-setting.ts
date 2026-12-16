@@ -10,7 +10,7 @@ import {
 	ITSOmitIndexSignatures,
 } from 'ts-type'
 
-/** 定義 CLI 選項 (CLI Options)：僅本套件自有行為；對外轉發僅由 pip 子指令承接 `--` 之後的參數 */
+/** 定義 CLI 選項 (CLI Options)：僅本套件自有行為；對外轉發由各子指令承接 `--` 之後的參數 */
 export function setupToYargs<const T>(yargs: Argv<T>)
 {
 	const _return = yargs
@@ -28,7 +28,7 @@ export function setupToYargs<const T>(yargs: Argv<T>)
 		})
 		.option('yes', {
 			boolean: true,
-			describe: 'Skip the pip scheme prompt on the uv pip route; use the detected uv pip',
+			describe: 'Skip the scheme prompt when a preferred scheme is detected; use it directly',
 		})
 		.option('dry-run', {
 			boolean: true,
@@ -87,7 +87,7 @@ export function parseCliArgs(args: readonly string[]): IFindPyParsedYargs
 
 /**
  * 取得 `--` 之後的轉發參數 (Forwarded Args)：該區段不經 yargs 解析，
- * 供 pip 子指令原樣轉發，確保不與本 CLI 的選項互相影響
+ * 供子指令原樣轉發，確保不與本 CLI 的選項互相影響
  *
  * @param parsed - yargs 解析結果
  * @returns `--` 之後的參數序列，未使用 `--` 為空陣列

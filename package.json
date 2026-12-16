@@ -1,14 +1,18 @@
 {
   "name": "find-py-cli",
   "version": "1.0.3",
-  "description": "Cross-environment Python / UV detection: interpreter, uv, best match, pip command, system info and probe log with human-readable and JSON output",
+  "description": "Cross-environment Python / UV detection: interpreter, uv, best match, pip command, system info and probe log with human-readable and JSON output, plus pip and run subcommands to forward commands to the detected environment",
   "keywords": [
-    "create-by-yarn-tool",
     "python",
     "uv",
     "find-python",
     "detect",
-    "cli"
+    "pip",
+    "interpreter",
+    "venv",
+    "virtualenv",
+    "cli",
+    "create-by-yarn-tool"
   ],
   "homepage": "https://github.com/bluelovers/find-py#readme",
   "bugs": {
