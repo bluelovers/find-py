@@ -4,12 +4,8 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "importHelpers": true,
+    "noPropertyAccessFromIndexSignature": false,
     "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./*"],
-      "#/*": ["./*"]
-    },
     "types": [
       "node"
     ]

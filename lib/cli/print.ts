@@ -1,8 +1,220 @@
+import { applyStyleBorderless } from '@yarn-tool/table'
+import CliTable from 'cli-table3'
+
 import { IFindPyResult } from '../types'
 import { formatFindPyPip } from '../format'
 
-/** 鍵值列的對齊寬度 (Key Column Width)：涵蓋最長鍵 implementation */
-const FIND_PY_ROW_KEY_WIDTH = 14
+/** 資料列的縮排 (Row Indent)：僅為左側留白，欄位對齊交由表格自動計算 */
+const FIND_PY_ROW_INDENT = 2
+
+/** 區段 (Section)：標題與其鍵值列 */
+type IFindPySection = readonly [title: string, rows: readonly (readonly [string, unknown])[]]
+
+/**
+ * 建立無邊框表格 (Create Borderless Table)：
+ * 表格左側留白歸零，使區段標題貼齊左緣；
+ * 資料列的縮排與欄寬分由儲存格樣式、內容自動計算，無需手動對齊
+ */
+function createFindPyTable()
+{
+	return applyStyleBorderless(new CliTable({
+		style: {
+			['padding-left']: 0,
+			['padding-right']: 2,
+		},
+	}))
+}
+
+/**
+ * 推入區段標題列 (Push Section Header)：跨欄佔滿整列，作為該區段的標頭
+ *
+ * @param table - 目標表格
+ * @param title - 區段標題
+ */
+function pushFindPySection(table: CliTable.Table, title: string): void
+{
+	table.push([{
+		content: `${title}:`,
+		colSpan: 2,
+	}])
+}
+
+/** 推入空白分隔列 (Push Spacer)：區段之間留一行空行，維持閱讀節奏 */
+function pushFindPySpacer(table: CliTable.Table): void
+{
+	table.push(['', ''])
+}
+
+/**
+ * 推入鍵值列 (Push Row)：鍵名縮排對齊，null 與 undefined 顯示為 null，
+ * 保留字面語意供 agent 解析
+ *
+ * @param table - 目標表格
+ * @param key - 鍵名
+ * @param value - 值
+ */
+function pushFindPyRow(table: CliTable.Table, key: string, value: unknown): void
+{
+	const text = value === null || value === undefined ? 'null' : String(value)
+
+	table.push([
+		{
+			content: key,
+			style: {
+				['padding-left']: FIND_PY_ROW_INDENT,
+			},
+		},
+		text,
+	])
+}
+
+/**
+ * 輸出去雜訊 (Trim Table Output)：表格會將儲存格補滿欄寬，
+ * 移除每列尾端的填充空白；行首縮排與欄位間對齊不受影響
+ *
+ * @param text - 表格字串
+ * @returns 尾端空白已移除的字串
+ */
+function trimFindPyTableOutput(text: string): string
+{
+	return text
+		.split('\n')
+		.map(line => line.replace(/\s+$/, ''))
+		.join('\n')
+}
+
+/**
+ * 人類可讀的結構化輸出 (Structured Human-readable Output)：
+ * 以固定區段與自動對齊的表格呈現，無 ANSI 裝飾，人可讀、agent 亦可逐列解析
+ *
+ * @param cwd - 生效的搜尋起始目錄
+ * @param result - 偵測結果（可能已依 verbose 過濾探測列表）
+ */
+export function printFindPyResult(cwd: string, result: IFindPyResult): void
+{
+	console.log(`cwd: ${cwd}`)
+
+	const python = result.python
+	const inspect = python?.inspect
+	const uv = result.uv
+	const envEntries = Object.entries(result.env).filter(([, value]) => value !== undefined)
+
+	const sections: IFindPySection[] = [
+		['system', [
+			['platform', result.system.platform],
+			['arch', result.system.arch],
+			['release', result.system.release],
+			['cpus', result.system.cpus],
+			['totalMemory', formatFindPyMemory(result.system.totalMemory)],
+			['freeMemory', formatFindPyMemory(result.system.freeMemory)],
+		]],
+		['python', [
+			['path', python?.path ?? null],
+			['source', python?.source ?? null],
+			['dir', python?.dir ?? null],
+			['root', python?.root ?? null],
+			['venv', python?.venv ?? false],
+			['outsideCwd', python?.outsideCwd ?? false],
+			['usable', inspect ? inspect.usable : null],
+			['version', inspect?.version ?? null],
+			['implementation', inspect?.implementation ?? null],
+			['bits', inspect?.bits ?? null],
+		]],
+		['uv', [
+			['path', uv?.path ?? null],
+			['source', uv?.source ?? null],
+			['outsideCwd', uv?.outsideCwd ?? false],
+			['version', uv?.version ?? null],
+		]],
+		['best', [
+			['path', result.best?.path ?? null],
+			['source', result.best?.source ?? null],
+			['uv', result.best?.uv ?? false],
+		]],
+		['pip', [
+			['command', formatFindPyPip(result.pip)],
+			['executable', result.pip?.executable ?? null],
+			['args', result.pip?.args.join(' ') ?? null],
+		]],
+		['env', envEntries.length === 0
+			? [['(none)', null]]
+			: envEntries.map(([key, value]) => [key, value] as const)],
+	]
+
+	/** 未找到結論僅於 python 落空時收錄，避免找到時的雜訊 */
+	if (result.miss)
+	{
+		sections.push(['miss', [
+			['missed', result.miss.missed.join(', ') || 'none'],
+			...result.miss.notRun.map(skip => [`notRun.${skip.source}`, skip.reason] as const),
+		]])
+	}
+
+	const table = createFindPyTable()
+
+	for (const [index, [title, rows]] of sections.entries())
+	{
+		if (index > 0)
+		{
+			pushFindPySpacer(table)
+		}
+
+		pushFindPySection(table, title)
+		for (const [key, value] of rows)
+		{
+			pushFindPyRow(table, key, value)
+		}
+	}
+
+	console.log('')
+	console.log(trimFindPyTableOutput(table.toString()))
+
+	/** 落點警告僅於存在時印出，維持無異常時的輸出精簡 */
+	if (result.warnings.length > 0)
+	{
+		const warnings = createFindPyTable()
+
+		warnings.push([{
+			content: 'warnings:',
+		}])
+		for (const warning of result.warnings)
+		{
+			warnings.push([{
+				content: warning,
+				style: {
+					['padding-left']: FIND_PY_ROW_INDENT,
+				},
+			}])
+		}
+
+		console.log('')
+		console.log(trimFindPyTableOutput(warnings.toString()))
+	}
+
+	const foundCount = result.probed.filter(probe => probe.found).length
+	const probed = createFindPyTable()
+
+	probed.push([{
+		content: `probed (${foundCount}/${result.probed.length} found):`,
+		colSpan: 3,
+	}])
+	for (const probe of result.probed)
+	{
+		probed.push([
+			{
+				content: probe.found ? 'HIT' : 'miss',
+				style: {
+					['padding-left']: FIND_PY_ROW_INDENT,
+				},
+			},
+			probe.source,
+			probe.path,
+		])
+	}
+
+	console.log('')
+	console.log(trimFindPyTableOutput(probed.toString()))
+}
 
 /**
  * 記憶體的可讀格式 (Readable Memory)：以一般認知的 GB 呈現，
@@ -14,126 +226,4 @@ const FIND_PY_ROW_KEY_WIDTH = 14
 function formatFindPyMemory(bytes: number): string
 {
 	return `${(bytes / 1024 ** 3).toFixed(1)} GB`
-}
-
-/**
- * 印出對齊的鍵值列 (Print Row)：鍵固定寬度、值原樣輸出，
- * 保留 null / false / 0 的字面語意供 agent 解析
- *
- * @param key - 鍵名
- * @param value - 值；null 與 undefined 顯示為 null
- */
-function printFindPyRow(key: string, value: unknown): void
-{
-	const text = value === null || value === undefined ? 'null' : String(value)
-
-	console.log(`  ${key.padEnd(FIND_PY_ROW_KEY_WIDTH)} ${text}`)
-}
-
-/**
- * 人類可讀的結構化輸出 (Structured Human-readable Output)：
- * 以固定區段與對齊鍵值列呈現，無 ANSI 裝飾，人可讀、agent 亦可逐列解析
- *
- * @param cwd - 生效的搜尋起始目錄
- * @param result - 偵測結果（可能已依 verbose 過濾探測列表）
- */
-export function printFindPyResult(cwd: string, result: IFindPyResult): void
-{
-	console.log(`cwd: ${cwd}`)
-
-	console.log('')
-	console.log('system:')
-	printFindPyRow('platform', result.system.platform)
-	printFindPyRow('arch', result.system.arch)
-	printFindPyRow('release', result.system.release)
-	printFindPyRow('cpus', result.system.cpus)
-	printFindPyRow('totalMemory', formatFindPyMemory(result.system.totalMemory))
-	printFindPyRow('freeMemory', formatFindPyMemory(result.system.freeMemory))
-
-	console.log('')
-	console.log('python:')
-	const python = result.python
-	printFindPyRow('path', python?.path ?? null)
-	printFindPyRow('source', python?.source ?? null)
-	printFindPyRow('dir', python?.dir ?? null)
-	printFindPyRow('root', python?.root ?? null)
-	printFindPyRow('venv', python?.venv ?? false)
-	printFindPyRow('outsideCwd', python?.outsideCwd ?? false)
-
-	const inspect = python?.inspect
-	printFindPyRow('usable', inspect ? inspect.usable : null)
-	printFindPyRow('version', inspect?.version ?? null)
-	printFindPyRow('implementation', inspect?.implementation ?? null)
-	printFindPyRow('bits', inspect?.bits ?? null)
-
-	console.log('')
-	console.log('uv:')
-	const uv = result.uv
-	printFindPyRow('path', uv?.path ?? null)
-	printFindPyRow('source', uv?.source ?? null)
-	printFindPyRow('outsideCwd', uv?.outsideCwd ?? false)
-	printFindPyRow('version', uv?.version ?? null)
-
-	console.log('')
-	console.log('best:')
-	printFindPyRow('path', result.best?.path ?? null)
-	printFindPyRow('source', result.best?.source ?? null)
-	printFindPyRow('uv', result.best?.uv ?? false)
-
-	console.log('')
-	console.log('pip:')
-	printFindPyRow('command', formatFindPyPip(result.pip))
-	printFindPyRow('executable', result.pip?.executable ?? null)
-	printFindPyRow('args', result.pip?.args.join(' ') ?? null)
-
-	console.log('')
-	console.log('env:')
-	const envEntries = Object.entries(result.env).filter(([, value]) => value !== undefined)
-
-	if (envEntries.length === 0)
-	{
-		console.log('  (none)')
-	}
-	else
-	{
-		for (const [key, value] of envEntries)
-		{
-			printFindPyRow(key, value)
-		}
-	}
-
-	/** 落點警告僅於存在時印出，維持無異常時的輸出精簡 */
-	if (result.warnings.length > 0)
-	{
-		console.log('')
-		console.log('warnings:')
-
-		for (const warning of result.warnings)
-		{
-			console.log(`  ${warning}`)
-		}
-	}
-
-	/** 未找到結論僅於 python 落空時印出，避免找到時的雜訊 */
-	if (result.miss)
-	{
-		console.log('')
-		console.log('miss:')
-		printFindPyRow('missed', result.miss.missed.join(', ') || 'none')
-
-		for (const skip of result.miss.notRun)
-		{
-			printFindPyRow(`notRun.${skip.source}`, skip.reason)
-		}
-	}
-
-	const foundCount = result.probed.filter(probe => probe.found).length
-
-	console.log('')
-	console.log(`probed (${foundCount}/${result.probed.length} found):`)
-	for (const probe of result.probed)
-	{
-		const mark = probe.found ? 'HIT ' : 'miss'
-		console.log(`  ${mark}  ${probe.source.padEnd(FIND_PY_ROW_KEY_WIDTH)} ${probe.path}`)
-	}
 }

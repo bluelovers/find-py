@@ -1,7 +1,7 @@
 import process from 'node:process'
 
-import { IFindPyResult } from '@/lib/types'
-import { detectFindPy } from '@/lib/detect'
+import { IFindPyResult } from '../lib/types'
+import { detectFindPy } from '../lib/detect'
 import {
 	printFindPyResult,
 } from '../lib/cli/print'
