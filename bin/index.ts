@@ -11,6 +11,10 @@ import {
 	resolveFindPyPipOption,
 } from '../lib/cli/pip'
 import {
+	forwardFindPyRun,
+	resolveFindPyRunOption,
+} from '../lib/cli/run'
+import {
 	resolveFindPyCwd,
 } from '../lib/cli/tty-interactive'
 import {
@@ -48,6 +52,25 @@ async function main(): Promise<void>
 		]
 
 		process.exit(await forwardFindPyPip(cwd, option, forwarded))
+	}
+
+	/** run 子指令：轉發參數予偵測到的 uv / python 執行，不輸出偵測報告 */
+	if (parsed._[0] === 'run')
+	{
+		const option = await resolveFindPyRunOption(parsed, result)
+
+		if (!option)
+		{
+			process.exit(1)
+		}
+
+		/** 未使用 `--` 時以位置令牌接手，兩者一併轉發 */
+		const argv = [
+			...parsed._.slice(1).map(String),
+			...getFindPyForwardedArgs(parsed),
+		]
+
+		process.exit(await forwardFindPyRun(cwd, option, argv))
 	}
 
 	/** 未指定 verbose 時不報告未命中的探測，避免輸出被 miss 項目淹沒 */

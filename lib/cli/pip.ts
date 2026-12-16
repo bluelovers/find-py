@@ -1,9 +1,5 @@
 import process from 'node:process'
 
-import {
-	spawn,
-} from 'node:child_process'
-
 import * as p from '@clack/prompts'
 
 import {
@@ -24,6 +20,9 @@ import {
 import {
 	isFindPyInteractiveAvailable,
 } from './env'
+import {
+	forwardFindPyCommand,
+} from './forward'
 import type {
 	IFindPyParsedYargs,
 } from './yargs-setting'
@@ -244,14 +243,6 @@ export async function resolveFindPyPipOption(
 	return await promptFindPyPipOption(options, preferred)
 }
 
-/** 顯示用的參數引號 (Quote Arg)：僅供印出，實際啟動以參數陣列傳遞不经 shell */
-function quoteFindPyArg(arg: string): string
-{
-	return /[\s"]/.test(arg)
-		? `"${arg.replace(/"/g, '\\"')}"`
-		: arg
-}
-
 /**
  * 轉發 pip 指令 (Forward Pip Command)：印出生效 cwd 與完整指令後，
  * 以參數陣列直接啟動子行程（不经 shell），回傳其結束碼
@@ -267,29 +258,5 @@ export function forwardFindPyPip(
 	forwarded: readonly string[],
 ): Promise<number>
 {
-	const args = [...option.args, ...forwarded]
-	const command = [option.executable, ...args]
-
-	console.log(`cwd: ${cwd}`)
-	console.log(`$ ${command.map(quoteFindPyArg).join(' ')}`)
-
-	return new Promise((resolve) =>
-	{
-		const child = spawn(option.executable, args, {
-			cwd,
-			stdio: 'inherit',
-		})
-
-		/** 啟動失敗（如路徑失效）以錯誤訊息回報，結束碼 1 */
-		child.on('error', (error) =>
-		{
-			console.error(`find-py-cli: failed to run pip: ${error.message}`)
-			resolve(1)
-		})
-
-		child.on('exit', (code) =>
-		{
-			resolve(code ?? 1)
-		})
-	})
+	return forwardFindPyCommand(cwd, option.executable, [...option.args, ...forwarded], 'pip')
 }
