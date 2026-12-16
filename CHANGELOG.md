@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.3](https://github.com/bluelovers/find-py/compare/find-py-cli@1.0.2...find-py-cli@1.0.3) (2026-12-16)
+
+
+
+### 📚　Documentation
+
+* **readme:** 更新輸出報告格式說明並修正搜尋路徑 ([2ad4e9e](https://github.com/bluelovers/find-py/commit/2ad4e9e1363bfc2bcd18aa20f057a2698af835ed))
+* **readme:** 更新專案名稱為 find-py-cli 並修正匯入路徑 ([bc530c2](https://github.com/bluelovers/find-py/commit/bc530c25dbb2bd31728a1e33f5e4ba2a00e1747a))
+
+
+### 🛠　Build System
+
+* **package:** 新增 build 指令並在 preversion 階段加入編譯步驟 ([3cc63a3](https://github.com/bluelovers/find-py/commit/3cc63a309ad395b663865565cb712db2ea595995))
+
+
+
 ## 1.0.2 (2026-12-16)
 
 
