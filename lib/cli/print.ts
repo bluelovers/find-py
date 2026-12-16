@@ -110,7 +110,7 @@ export function printFindPyResult(cwd: string, result: IFindPyResult): void
 				['venv', python.venv],
 				['outsideCwd', python.outsideCwd],
 				['usable', inspect ? inspect.usable : null],
-				['inspect', inspect ? `${inspect.version} ${inspect.implementation} ${inspect.bits}` : null],
+				['inspect', inspect ? `${inspect.implementation} ${inspect.version} (${inspect.bits}-bit)` : null],
 			]
 			: [['(none)', '']]],
 		['uv', uv
