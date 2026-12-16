@@ -114,6 +114,27 @@ export interface IFindPyPipMatch {
     /** 搭配的參數：['pip'] 或 ['-m', 'pip'] */
     args: readonly string[];
 }
+/** run 子指令的執行形式 (Run Kind)：uv run 或直接以 python 執行 */
+export declare enum EnumFindPyRunKind {
+    /** uv run：由 uv 代為執行指令 */
+    Uv = "uv",
+    /** 直接以 python 執行參數 */
+    Python = "python"
+}
+/** run 執行方案 (Run Match)：run 子指令採用的執行方式與可執行檔 */
+export interface IFindPyRunMatch {
+    /** 執行形式 */
+    kind: EnumFindPyRunKind;
+    /** 執行的可執行檔：uv run 為 uv 路徑，否則為 python 路徑 */
+    executable: string;
+}
+/** 方案名稱 (Scheme Name)：方案詢問與錯誤訊息中的顯示主體 */
+export declare enum EnumFindPySchemeName {
+    /** pip 子指令 */
+    Pip = "pip",
+    /** run 子指令 */
+    Run = "run"
+}
 /** python 執行探測 (Python Inspect)：由實際執行取得的版本、發行版、架構與可用性 */
 export interface IFindPyInspect {
     /** python 是否可成功執行；false 代表路徑存在但執行失敗（如損壞的 venv） */
