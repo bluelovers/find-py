@@ -100,6 +100,44 @@ export function printFindPyResult(cwd: string, result: IFindPyResult): void
 	const envEntries = Object.entries(result.env).filter(([, value]) => value !== undefined)
 
 	const sections: IFindPySection[] = [
+		/** 整體不存在時以單一 (none) 呈現，避免整片連動為 null 的雜訊 */
+		['python', python
+			? [
+				['path', python.path],
+				['source', python.source],
+				['dir', python.dir],
+				['root', python.root],
+				['venv', python.venv],
+				['outsideCwd', python.outsideCwd],
+				['usable', inspect ? inspect.usable : null],
+				['inspect', inspect ? `${inspect.version} ${inspect.implementation} ${inspect.bits}` : null],
+			]
+			: [['(none)', '']]],
+		['uv', uv
+			? [
+				['path', uv.path],
+				['source', uv.source],
+				['outsideCwd', uv.outsideCwd],
+				['version', uv.version],
+			]
+			: [['(none)', '']]],
+		['best', result.best
+			? [
+				['path', result.best.path],
+				['source', result.best.source],
+				['uv', result.best.uv],
+			]
+			: [['(none)', '']]],
+		['pip', result.pip
+			? [
+				['command', formatFindPyPip(result.pip)],
+				['executable', result.pip.executable],
+				['args', result.pip.args.join(' ')],
+			]
+			: [['(none)', '']]],
+		['env', envEntries.length === 0
+			? [['(none)', '']]
+			: envEntries.map(([key, value]) => [key, value] as const)],
 		['system', [
 			['platform', result.system.platform],
 			['arch', result.system.arch],
@@ -108,37 +146,6 @@ export function printFindPyResult(cwd: string, result: IFindPyResult): void
 			['totalMemory', formatFindPyMemory(result.system.totalMemory)],
 			['freeMemory', formatFindPyMemory(result.system.freeMemory)],
 		]],
-		['python', [
-			['path', python?.path ?? null],
-			['source', python?.source ?? null],
-			['dir', python?.dir ?? null],
-			['root', python?.root ?? null],
-			['venv', python?.venv ?? false],
-			['outsideCwd', python?.outsideCwd ?? false],
-			['usable', inspect ? inspect.usable : null],
-			['version', inspect?.version ?? null],
-			['implementation', inspect?.implementation ?? null],
-			['bits', inspect?.bits ?? null],
-		]],
-		['uv', [
-			['path', uv?.path ?? null],
-			['source', uv?.source ?? null],
-			['outsideCwd', uv?.outsideCwd ?? false],
-			['version', uv?.version ?? null],
-		]],
-		['best', [
-			['path', result.best?.path ?? null],
-			['source', result.best?.source ?? null],
-			['uv', result.best?.uv ?? false],
-		]],
-		['pip', [
-			['command', formatFindPyPip(result.pip)],
-			['executable', result.pip?.executable ?? null],
-			['args', result.pip?.args.join(' ') ?? null],
-		]],
-		['env', envEntries.length === 0
-			? [['(none)', null]]
-			: envEntries.map(([key, value]) => [key, value] as const)],
 	]
 
 	/** 未找到結論僅於 python 落空時收錄，避免找到時的雜訊 */
