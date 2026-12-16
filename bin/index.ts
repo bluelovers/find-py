@@ -20,7 +20,43 @@ import {
 import {
 	getFindPyForwardedArgs,
 	parseCliArgs,
+	type IFindPyParsedYargs,
 } from '../lib/cli/yargs-setting'
+
+/**
+ * 轉發子指令 (Forward Subcommand)：解析方案後轉發位置令牌與 `--` 參數；
+ * 無可用方案以 exit 1 結束，否則以子行程結束碼結束
+ *
+ * @param cwd - 生效的工作目錄
+ * @param parsed - yargs 解析結果
+ * @param result - 偵測結果
+ * @param resolveOption - 方案解析器：回傳 null 代表無可用方案
+ * @param forward - 指令轉發器：回傳子行程結束碼
+ */
+async function forwardFindPySubcommand<T>(
+	cwd: string,
+	parsed: IFindPyParsedYargs,
+	result: IFindPyResult,
+	resolveOption: (parsed: IFindPyParsedYargs, result: IFindPyResult) => Promise<T | null>,
+	forward: (cwd: string, option: T, args: readonly string[], parsed: IFindPyParsedYargs) => Promise<number>,
+): Promise<void>
+{
+	const option = await resolveOption(parsed, result)
+
+	/** 無可用方案時以 exit 1 結束 */
+	if (!option)
+	{
+		process.exit(1)
+	}
+
+	/** 未使用 `--` 時以位置令牌接手，兩者一併轉發 */
+	const args = [
+		...parsed._.slice(1).map(String),
+		...getFindPyForwardedArgs(parsed),
+	]
+
+	process.exit(await forward(cwd, option, args, parsed))
+}
 
 async function main(): Promise<void>
 {
@@ -40,39 +76,14 @@ async function main(): Promise<void>
 	/** pip 子指令：轉發參數予偵測到的 pip 方案，不輸出偵測報告 */
 	if (cmd === EnumFindPySchemeName.Pip)
 	{
-		const option = await resolveFindPyPipOption(parsed, result)
-
-		if (!option)
-		{
-			process.exit(1)
-		}
-
-		/** 未使用 `--` 時以位置令牌接手，兩者一併轉發 */
-		const forwarded = [
-			...parsed._.slice(1).map(String),
-			...getFindPyForwardedArgs(parsed),
-		]
-
-		process.exit(await forwardFindPyPip(cwd, option, forwarded, parsed))
+		await forwardFindPySubcommand(cwd, parsed, result, resolveFindPyPipOption, forwardFindPyPip)
+		return
 	}
-
 	/** run 子指令：轉發參數予偵測到的 uv / python 執行，不輸出偵測報告 */
-	if (cmd === EnumFindPySchemeName.Run)
+	else if (cmd === EnumFindPySchemeName.Run)
 	{
-		const option = await resolveFindPyRunOption(parsed, result)
-
-		if (!option)
-		{
-			process.exit(1)
-		}
-
-		/** 未使用 `--` 時以位置令牌接手，兩者一併轉發 */
-		const argv = [
-			...parsed._.slice(1).map(String),
-			...getFindPyForwardedArgs(parsed),
-		]
-
-		process.exit(await forwardFindPyRun(cwd, option, argv, parsed))
+		await forwardFindPySubcommand(cwd, parsed, result, resolveFindPyRunOption, forwardFindPyRun)
+		return
 	}
 
 	/** 未指定 verbose 時不報告未命中的探測，避免輸出被 miss 項目淹沒 */
