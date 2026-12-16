@@ -42,6 +42,7 @@ export function forwardFindPyCommand(
 	/** dry-run 模式只印出指令，不啟動子行程 */
 	if (parsed['dry-run'] === true)
 	{
+		console.warn('(dry-run: skip execution)')
 		return Promise.resolve(0)
 	}
 

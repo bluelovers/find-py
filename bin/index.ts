@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import process from 'node:process'
 
-import { IFindPyResult } from '../lib/types'
+import { EnumFindPySchemeName, IFindPyResult } from '../lib/types'
 import { detectFindPy } from '../lib/detect'
 import {
 	printFindPyResult,
@@ -35,8 +35,10 @@ async function main(): Promise<void>
 		disableInspect: parsed['disable-inspect'] === true,
 	})
 
+	const cmd = parsed._[0] as EnumFindPySchemeName | undefined
+
 	/** pip 子指令：轉發參數予偵測到的 pip 方案，不輸出偵測報告 */
-	if (parsed._[0] === 'pip')
+	if (cmd === EnumFindPySchemeName.Pip)
 	{
 		const option = await resolveFindPyPipOption(parsed, result)
 
@@ -55,7 +57,7 @@ async function main(): Promise<void>
 	}
 
 	/** run 子指令：轉發參數予偵測到的 uv / python 執行，不輸出偵測報告 */
-	if (parsed._[0] === 'run')
+	if (cmd === EnumFindPySchemeName.Run)
 	{
 		const option = await resolveFindPyRunOption(parsed, result)
 
