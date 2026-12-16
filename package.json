@@ -1,6 +1,6 @@
 {
-  "name": "find-py",
-  "version": "1.0.0",
+  "name": "find-py-cli",
+  "version": "1.0.2",
   "description": "Cross-environment Python / UV detection: interpreter, uv, best match, pip command, system info and probe log with human-readable and JSON output",
   "keywords": [
     "create-by-yarn-tool",

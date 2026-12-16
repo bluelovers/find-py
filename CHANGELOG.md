@@ -1,0 +1,44 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## 1.0.2 (2026-12-16)
+
+
+### BREAKING CHANGES
+
+* **cli:** 改進 CLI 輸出格式並優化路徑解析配置
+
+
+
+### 🐛　Bug Fixes
+
+* **cli:** 為 CLI 入口檔案新增 shebang 行 ([90db670](https://github.com/bluelovers/find-py/commit/90db670fa0cac6756625b4c5dff97648526ab6c7))
+* **cli:** 優化 Python 偵測結果的輸出邏輯 ([fb30c3e](https://github.com/bluelovers/find-py/commit/fb30c3e202e24e758a4c15a2bdd944fb8fcf5a9f))
+
+
+### ✨　Features
+
+* 實作 python 與 uv 偵測工具 ([a4e440b](https://github.com/bluelovers/find-py/commit/a4e440befec55fead8dcfbc2c4aba83481b11e29))
+* **lib:** 實作完整的 Python 與 uv 偵測引擎 ([ac589b0](https://github.com/bluelovers/find-py/commit/ac589b0e2003c8dd9d662f1da214aaede6cbb4c0))
+
+
+### 📦　Code Refactoring
+
+* **cli:** 改進 CLI 輸出格式並優化路徑解析配置 ([cc96837](https://github.com/bluelovers/find-py/commit/cc968371ff5ab5b8b98213123974f60804b99d4a))
+
+
+### 💎　Styles
+
+* **cli:** 調整 Python 檢測資訊的顯示格式 ([41319cf](https://github.com/bluelovers/find-py/commit/41319cfed82e2f9919b91dd89c333f4738ac91d7))
+
+
+### 🛠　Build System
+
+* **project:** 初始化專案基礎架構與開發環境配置 ([826b9bc](https://github.com/bluelovers/find-py/commit/826b9bcbab39a9214eabf96903548cdbd92698ce))
+
+
+### ♻️　Chores
+
+* **package:** 新增專案元數據與倉庫資訊 ([770d7a7](https://github.com/bluelovers/find-py/commit/770d7a79e05863a506a313757ed3cf05e183622c))
