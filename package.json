@@ -10,6 +10,14 @@
     "detect",
     "cli"
   ],
+  "homepage": "https://github.com/bluelovers/find-py#readme",
+  "bugs": {
+    "url": "https://github.com/bluelovers/find-py/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bluelovers/find-py.git"
+  },
   "license": "ISC",
   "author": "",
   "sideEffects": false,
