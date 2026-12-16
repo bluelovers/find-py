@@ -1,4 +1,4 @@
-# find-py
+# find-py-cli
 
 Cross-environment Python / UV detection for Node.js: finds the interpreter, uv, the best match, the right pip command, system info (including RAM) and a full probe log — with both a human-readable CLI report and a machine-friendly `--json` mode.
 
@@ -6,18 +6,18 @@ Cross-environment Python / UV detection for Node.js: finds the interpreter, uv, 
 
 ```bash
 # Using yarn
-yarn add find-py
+yarn add find-py-cli
 
 # Using yarn-tool
-yarn-tool add find-py
+yarn-tool add find-py-cli
 # yt is an alias for yarn-tool
-yt add find-py
+yt add find-py-cli
 
 # Using pnpm
-pnpm add find-py
+pnpm add find-py-cli
 
 # Using npm
-npm install find-py
+npm install find-py-cli
 ```
 
 ## Run (recommended)
@@ -26,20 +26,20 @@ Prefer one-off runners so nothing is installed into your project:
 
 ```bash
 # pnpm
-pnpm dlx find-py
+pnpm dlx find-py-cli
 
 # ynpx
-ynpx find-py
+ynpx find-py-cli
 
 # npx
-npx find-py
+npx find-py-cli
 ```
 
 With options:
 
 ```bash
-pnpm dlx find-py --cwd D:\sd-forge\extensions\sd-webui-agent-scheduler --json
-ynpx find-py --cwd /path/to/project --verbose
+pnpm dlx find-py-cli --cwd D:\sd-forge\extensions\sd-webui-agent-scheduler --json
+ynpx find-py-cli --cwd /path/to/project --verbose
 ```
 
 Local development (from this repository):
@@ -118,7 +118,7 @@ For agents and scripts, use `--json` — it returns the full `IFindPyResult` (`p
 ## Library usage
 
 ```ts
-import { detectFindPy } from 'find-py'
+import { detectFindPy } from 'find-py-cli'
 
 const result = await detectFindPy({
 	cwd: process.cwd(),
