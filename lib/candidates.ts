@@ -27,6 +27,7 @@ const FIND_PY_PATH_DELIMITER_POSIX = ':'
  */
 export const FIND_PY_SEARCH_PATTERNS: readonly string[] = [
 	'python_embeded/python.exe',
+	'python_embedded/python.exe',
 	'.venv/Scripts/python.exe',
 	'.venv/bin/python',
 	'venv/Scripts/python.exe',
