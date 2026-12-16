@@ -1,7 +1,5 @@
 import process from 'node:process'
 
-import * as p from '@clack/prompts'
-
 import {
 	basename,
 } from 'upath2'
@@ -14,15 +12,21 @@ import {
 } from '../format'
 import {
 	EnumFindPyPipKind,
+	EnumFindPySchemeName,
 	type IFindPyPipMatch,
 	type IFindPyResult,
 } from '../types'
 import {
-	isFindPyInteractiveAvailable,
-} from './env'
-import {
 	forwardFindPyCommand,
 } from './forward'
+import {
+	decideFindPySelectOption,
+	isFindPyPromptAvailable,
+	promptFindPySelectOption,
+	reportFindPySelectMissing,
+	reportFindPySelectUnavailable,
+	type IFindPySelectScheme,
+} from './select'
 import type {
 	IFindPyParsedYargs,
 } from './yargs-setting'
@@ -150,45 +154,6 @@ function matchFindPyPipOption(options: readonly IFindPyPipMatch[], pip: IFindPyP
 }
 
 /**
- * 詢問 pip 方案 (Prompt Pip Scheme)：以互動選單列出方案並預選給定方案
- *
- * @param options - 可轉發的方案清單
- * @param initial - 預選方案
- * @returns 使用者選取的方案；取消（Ctrl+C）為 null
- */
-async function promptFindPyPipOption(
-	options: readonly IFindPyPipMatch[],
-	initial: IFindPyPipMatch,
-): Promise<IFindPyPipMatch | null>
-{
-	const selected = await p.select({
-		message: 'Select pip scheme',
-		options: options.map(option => ({
-			value: option,
-			label: `${formatFindPyPip(option)}  ${option.executable}`,
-		})),
-		initialValue: initial,
-	})
-
-	return p.isCancel(selected) ? null : selected
-}
-
-/**
- * 列出 pip 方案 (List Pip Options)：未偵測到 pip 且無法互動時顯示可選方案
- *
- * @param options - 可轉發的方案清單
- */
-function printFindPyPipOptions(options: readonly IFindPyPipMatch[]): void
-{
-	console.log('pip options:')
-
-	for (const option of options)
-	{
-		console.log(`  ${formatFindPyPip(option)}  ${option.executable}`)
-	}
-}
-
-/**
  * 決定要轉發的 pip 方案 (Resolve Pip Option)：
  * 方案僅一項時直接採用不詢問；偵測到 uv pip 時可於互動下於兩者間選擇，
  * `--yes` 與非互動環境則沿用偵測結果；未偵測到 pip 時強制顯示所有可用方案——
@@ -203,44 +168,36 @@ export async function resolveFindPyPipOption(
 	result: IFindPyResult,
 ): Promise<IFindPyPipMatch | null>
 {
+	const scheme: IFindPySelectScheme<IFindPyPipMatch> = {
+		name: EnumFindPySchemeName.Pip,
+		format: formatFindPyPip,
+	}
 	const options = buildFindPyPipOptions(result)
 
 	if (options.length === 0)
 	{
-		console.error('find-py-cli: no pip option available (no python / uv detected)')
+		reportFindPySelectMissing(scheme.name)
 		return null
 	}
 
 	/** JSON 模式為機器輸出，不混入詢問 */
-	const interactive = parsed.json !== true && isFindPyInteractiveAvailable(parsed)
+	const interactive = isFindPyPromptAvailable(parsed)
 
 	if (!result.pip)
 	{
+		/** 無法互動時顯示方案後交由呼叫端以 exit 1 結束 */
 		if (!interactive)
 		{
-			printFindPyPipOptions(options)
-			console.error('find-py-cli: pip scheme not detected; interactive prompts unavailable, exit 1')
+			reportFindPySelectUnavailable(scheme, options)
 			return null
 		}
 
-		return await promptFindPyPipOption(options, options[0])
-	}
-
-	/** 只有一個方案時不詢問 */
-	if (options.length === 1)
-	{
-		return options[0]
+		return await promptFindPySelectOption(scheme, options, options[0])
 	}
 
 	const preferred = matchFindPyPipOption(options, result.pip) ?? options[0]
 
-	/** `--yes` 與非互動環境皆直接採用偵測到的方案，不詢問 */
-	if (parsed.yes === true || !interactive)
-	{
-		return preferred
-	}
-
-	return await promptFindPyPipOption(options, preferred)
+	return await decideFindPySelectOption(scheme, parsed, options, preferred)
 }
 
 /**

@@ -1,21 +1,25 @@
-import * as p from '@clack/prompts'
-
 import {
 	EnumFindPyPipKind,
 	EnumFindPyRunKind,
+	EnumFindPySchemeName,
 	type IFindPyPipMatch,
 	type IFindPyResult,
 	type IFindPyRunMatch,
 } from '../types'
-import {
-	isFindPyInteractiveAvailable,
-} from './env'
 import {
 	forwardFindPyCommand,
 } from './forward'
 import {
 	buildFindPyPipOptions,
 } from './pip'
+import {
+	decideFindPySelectOption,
+	isFindPyPromptAvailable,
+	promptFindPySelectOption,
+	reportFindPySelectMissing,
+	reportFindPySelectUnavailable,
+	type IFindPySelectScheme,
+} from './select'
 import type {
 	IFindPyParsedYargs,
 } from './yargs-setting'
@@ -81,46 +85,6 @@ function toFindPyRunMatch(option: IFindPyPipMatch): IFindPyRunMatch
 }
 
 /**
- * 詢問 run 方案 (Prompt Run Scheme)：以互動選單列出方案；
- * 未給定 initial 時不設預選，必須由使用者明確選擇，取消回傳 null
- *
- * @param options - 可選的 run 方案
- * @param initial - 預選方案；省略表示不使用預設值
- * @returns 使用者選取的方案；取消（Ctrl+C）為 null
- */
-async function promptFindPyRunOption(
-	options: readonly IFindPyRunMatch[],
-	initial?: IFindPyRunMatch,
-): Promise<IFindPyRunMatch | null>
-{
-	const selected = await p.select({
-		message: 'Select run scheme',
-		options: options.map(option => ({
-			value: option,
-			label: `${formatFindPyRun(option)}  ${option.executable}`,
-		})),
-		initialValue: initial,
-	})
-
-	return p.isCancel(selected) ? null : selected
-}
-
-/**
- * 列出 run 方案 (List Run Options)：兩者皆未偵測且無法互動時顯示可選方案
- *
- * @param options - 可選的 run 方案
- */
-function printFindPyRunOptions(options: readonly IFindPyRunMatch[]): void
-{
-	console.log('run options:')
-
-	for (const option of options)
-	{
-		console.log(`  ${formatFindPyRun(option)}  ${option.executable}`)
-	}
-}
-
-/**
  * 決定要執行的 run 方案 (Resolve Run Scheme)：
  * 方案僅一項時直接採用不詢問；uv 與 python 皆存在時可於互動下於兩者間選擇，
  * `--yes` 與非互動環境則以 uv 優先直接執行；兩者皆未偵測時列出所有其他可用方案——
@@ -135,10 +99,14 @@ export async function resolveFindPyRunOption(
 	result: IFindPyResult,
 ): Promise<IFindPyRunMatch | null>
 {
+	const scheme: IFindPySelectScheme<IFindPyRunMatch> = {
+		name: EnumFindPySchemeName.Run,
+		format: formatFindPyRun,
+	}
 	const options = buildFindPyRunOptions(result)
 
 	/** JSON 模式為機器輸出，不混入詢問 */
-	const interactive = parsed.json !== true && isFindPyInteractiveAvailable(parsed)
+	const interactive = isFindPyPromptAvailable(parsed)
 
 	/** uv 與 python 皆未偵測：改列其餘可用方案，不走頂層方案流程 */
 	if (options.length === 0)
@@ -148,35 +116,22 @@ export async function resolveFindPyRunOption(
 
 		if (candidates.length === 0)
 		{
-			console.error('find-py-cli: no run option available (no python / uv detected)')
+			reportFindPySelectMissing(scheme.name)
 			return null
 		}
 
 		/** 無法互動時顯示方案後交由呼叫端以 exit 1 結束 */
 		if (!interactive)
 		{
-			printFindPyRunOptions(candidates)
-			console.error('find-py-cli: run scheme not detected; interactive prompts unavailable, exit 1')
+			reportFindPySelectUnavailable(scheme, candidates)
 			return null
 		}
 
 		/** 不設預選：必須由使用者明確選擇，取消不回退預設值 */
-		return await promptFindPyRunOption(candidates)
+		return await promptFindPySelectOption(scheme, candidates)
 	}
 
-	/** 只有一個方案時不詢問 */
-	if (options.length === 1)
-	{
-		return options[0]
-	}
-
-	/** `--yes` 與非互動環境皆直接採用清單首位（uv 優先），不詢問 */
-	if (parsed.yes === true || !interactive)
-	{
-		return options[0]
-	}
-
-	return await promptFindPyRunOption(options, options[0])
+	return await decideFindPySelectOption(scheme, parsed, options, options[0])
 }
 
 /**

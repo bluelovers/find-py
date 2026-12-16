@@ -142,6 +142,14 @@ export interface IFindPyRunMatch {
 	executable: string
 }
 
+/** 方案名稱 (Scheme Name)：方案詢問與錯誤訊息中的顯示主體 */
+export enum EnumFindPySchemeName {
+	/** pip 子指令 */
+	Pip = 'pip',
+	/** run 子指令 */
+	Run = 'run',
+}
+
 /** python 執行探測 (Python Inspect)：由實際執行取得的版本、發行版、架構與可用性 */
 export interface IFindPyInspect {
 	/** python 是否可成功執行；false 代表路徑存在但執行失敗（如損壞的 venv） */
