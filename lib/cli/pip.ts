@@ -207,13 +207,15 @@ export async function resolveFindPyPipOption(
  * @param cwd - 生效的工作目錄
  * @param option - 採用的 pip 方案
  * @param forwarded - 轉發給 pip 的參數
- * @returns 子行程結束碼，啟動失敗為 1
+ * @param parsed - yargs 解析結果；dry-run 決定僅印出指令不執行
+ * @returns 子行程結束碼；dry-run 為 0，啟動失敗為 1
  */
 export function forwardFindPyPip(
 	cwd: string,
 	option: IFindPyPipMatch,
 	forwarded: readonly string[],
+	parsed: IFindPyParsedYargs,
 ): Promise<number>
 {
-	return forwardFindPyCommand(cwd, option.executable, [...option.args, ...forwarded], 'pip')
+	return forwardFindPyCommand(cwd, option.executable, [...option.args, ...forwarded], 'pip', parsed)
 }

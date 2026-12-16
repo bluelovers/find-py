@@ -141,17 +141,19 @@ export async function resolveFindPyRunOption(
  * @param cwd - 生效的工作目錄
  * @param option - 採用的 run 方案
  * @param argv - 轉發給 run 的參數
- * @returns 子行程結束碼，啟動失敗為 1
+ * @param parsed - yargs 解析結果；dry-run 決定僅印出指令不執行
+ * @returns 子行程結束碼；dry-run 為 0，啟動失敗為 1
  */
 export function forwardFindPyRun(
 	cwd: string,
 	option: IFindPyRunMatch,
 	argv: readonly string[],
+	parsed: IFindPyParsedYargs,
 ): Promise<number>
 {
 	const args = option.kind === EnumFindPyRunKind.Uv
 		? ['run', ...argv]
 		: [...argv]
 
-	return forwardFindPyCommand(cwd, option.executable, args, option.kind)
+	return forwardFindPyCommand(cwd, option.executable, args, option.kind, parsed)
 }

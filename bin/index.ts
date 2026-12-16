@@ -51,7 +51,7 @@ async function main(): Promise<void>
 			...getFindPyForwardedArgs(parsed),
 		]
 
-		process.exit(await forwardFindPyPip(cwd, option, forwarded))
+		process.exit(await forwardFindPyPip(cwd, option, forwarded, parsed))
 	}
 
 	/** run 子指令：轉發參數予偵測到的 uv / python 執行，不輸出偵測報告 */
@@ -70,7 +70,7 @@ async function main(): Promise<void>
 			...getFindPyForwardedArgs(parsed),
 		]
 
-		process.exit(await forwardFindPyRun(cwd, option, argv))
+		process.exit(await forwardFindPyRun(cwd, option, argv, parsed))
 	}
 
 	/** 未指定 verbose 時不報告未命中的探測，避免輸出被 miss 項目淹沒 */

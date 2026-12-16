@@ -30,6 +30,10 @@ export function setupToYargs<const T>(yargs: Argv<T>)
 			boolean: true,
 			describe: 'Skip the pip scheme prompt on the uv pip route; use the detected uv pip',
 		})
+		.option('dry-run', {
+			boolean: true,
+			describe: 'Print the forwarded command without running it',
+		})
 		.option('verbose', {
 			boolean: true,
 			describe: 'Report missed probes; without it only found probes are reported',
