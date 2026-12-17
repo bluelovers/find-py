@@ -75,12 +75,18 @@ importers:
       '@bluelovers/tsconfig':
         specifier: ^2.0.3
         version: 2.0.3
+      '@lazy-assert/node-snapshot-serializers':
+        specifier: ^1.0.11
+        version: 1.0.11(ts-toolbelt@9.6.0)
       '@types/bluebird':
         specifier: ^3.5.42
         version: 3.5.42
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.12
+      node-test-maybe:
+        specifier: ^1.0.9
+        version: 1.0.9(ts-toolbelt@9.6.0)
 
 packages:
 
@@ -101,6 +107,9 @@ packages:
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
+
+  '@lazy-assert/node-snapshot-serializers@1.0.11':
+    resolution: {integrity: sha512-nJ4oR++Rr9az8jpvDqrebOXQSD2JKbXskDpHrfdMkKDrHdmxpirw/HfNYQQpIVTIHzzx0tvGGvmRULkgbo2ycw==}
 
   '@lazy-node/semver-part@1.0.34':
     resolution: {integrity: sha512-l2oTvIRsCisWv0wosI14LGi1ZKP8RfFxs3XFz5cMuLQCAWlpoxEZVhjeGHaUiS2xwTasTqxJA26fyjc+FsGCIA==}
@@ -169,6 +178,9 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
+  array-chunk-split@2.0.19:
+    resolution: {integrity: sha512-7I/xE4kHkg64Ddg1yoQayt2C1beqP/Z0th8fRwHieCAsLyfpdExQYpMrSLSHt9LIw0/fMOyLVkqGGMsql+CSfg==}
+
   assertion-error@1.1.0:
     resolution: {integrity: sha512-jgsaNduz+ndvGyFt3uSuWqvy4lCnIJiovtouQN5JZHOKCS2QuhEdbcQHFhVksz2N2U9hXJo8odG7ETyWlEeuDw==}
 
@@ -207,6 +219,10 @@ packages:
 
   color-name@1.1.3:
     resolution: {integrity: sha512-72fSenhMw2HZMTVHeCA9KCmpEIbzWiQsjN+BHcBbS9vr1mtt+vJjPdksIBNUmKAW8TFUDPJK5SUU3QhE9NEXDw==}
+
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
+    engines: {node: '>= 8'}
 
   debug-color2@1.3.2:
     resolution: {integrity: sha512-EJne5VbcAu8xG+m7s/7f9I0XDCEr8jzDSgJujlTTkpeF6nM27IrTrD8GllhgEjtRgk+ye7YTow8rwksfPPNQPA==}
@@ -328,6 +344,9 @@ packages:
     resolution: {integrity: sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==}
     engines: {node: '>=0.12.0'}
 
+  isexe@2.0.0:
+    resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
   jsonfile@6.2.1:
     resolution: {integrity: sha512-zwOTdL3rFQ/lRdBnntKVOX6k5cKJwEc1HdilT71BWEu7J41gXIB2MRp+vxduPSwZJPWBxEzv4yH1wYLJGUHX4Q==}
 
@@ -353,6 +372,9 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
+  node-test-maybe@1.0.9:
+    resolution: {integrity: sha512-J1OPA8qyaRAW0jZU1yWa2BQ2Gym+sIdAS/yBqilPJww2oO8bks5fF/q+CtAte3Vi0ILs0SDr6HwpKVZ9lisvEw==}
+
   p-limit@3.1.0:
     resolution: {integrity: sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==}
     engines: {node: '>=10'}
@@ -376,6 +398,10 @@ packages:
 
   path-is-same@1.0.34:
     resolution: {integrity: sha512-DcQTHVTi1EGZQIqIKD0TUMyXruCGsYF7AJjk2QP2GONR7XmF+36dWY4VbgW8zNf94DlUxhlD+CWkzqirCHeWSg==}
+
+  path-key@3.1.1:
+    resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
+    engines: {node: '>=8'}
 
   path-parents@1.0.41:
     resolution: {integrity: sha512-al17F95Pa5CQrLboN5lga8NDtK+7up9S8JrkCBRFTnT9KM1G6puVvXPpVPPlVq+8OsL26ioAhl56OdD+QsOfNQ==}
@@ -408,6 +434,14 @@ packages:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
+
+  shebang-command@2.0.0:
+    resolution: {integrity: sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==}
+    engines: {node: '>=8'}
+
+  shebang-regex@3.0.0:
+    resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
+    engines: {node: '>=8'}
 
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
@@ -487,6 +521,11 @@ packages:
   upath2@3.1.29:
     resolution: {integrity: sha512-0kMzmruqc0lHDVra/02cZRGWZvVppjB7zeoR4ka0LFP6VdgUw/6VMSiM1JcCTdQ7KSdj/PQu6Y6IFCuCKSmPsA==}
 
+  which@2.0.2:
+    resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
+    engines: {node: '>= 8'}
+    hasBin: true
+
   wrap-ansi@9.0.2:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
@@ -532,6 +571,14 @@ snapshots:
 
   '@colors/colors@1.5.0':
     optional: true
+
+  '@lazy-assert/node-snapshot-serializers@1.0.11(ts-toolbelt@9.6.0)':
+    dependencies:
+      '@types/node': 26.6.12
+      array-chunk-split: 2.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
+    transitivePeerDependencies:
+      - ts-toolbelt
 
   '@lazy-node/semver-part@1.0.34':
     dependencies:
@@ -632,6 +679,12 @@ snapshots:
 
   ansi-styles@6.2.3: {}
 
+  array-chunk-split@2.0.19(ts-toolbelt@9.6.0):
+    dependencies:
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
+    transitivePeerDependencies:
+      - ts-toolbelt
+
   assertion-error@1.1.0: {}
 
   bluebird@3.7.2: {}
@@ -679,6 +732,12 @@ snapshots:
       color-name: 1.1.3
 
   color-name@1.1.3: {}
+
+  cross-spawn@7.1.2:
+    dependencies:
+      path-key: 3.1.1
+      shebang-command: 2.0.0
+      which: 2.0.2
 
   debug-color2@1.3.2(@types/bluebird@3.5.42)(@types/node@26.6.12)(debug@4.4.3(supports-color@5.5.0))(ts-toolbelt@9.6.0):
     dependencies:
@@ -817,6 +876,8 @@ snapshots:
 
   is-number@7.0.0: {}
 
+  isexe@2.0.0: {}
+
   jsonfile@6.2.1:
     dependencies:
       universalify: 2.0.1
@@ -841,6 +902,14 @@ snapshots:
       picomatch: 2.3.2
 
   ms@2.1.3: {}
+
+  node-test-maybe@1.0.9(ts-toolbelt@9.6.0):
+    dependencies:
+      cross-spawn: 7.1.2
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - ts-toolbelt
 
   p-limit@3.1.0:
     dependencies:
@@ -879,6 +948,8 @@ snapshots:
     transitivePeerDependencies:
       - ts-toolbelt
 
+  path-key@3.1.1: {}
+
   path-parents@1.0.41(ts-toolbelt@9.6.0):
     dependencies:
       path-is-same: 1.0.34(ts-toolbelt@9.6.0)
@@ -908,6 +979,12 @@ snapshots:
       queue-microtask: 1.2.3
 
   semver@7.8.6: {}
+
+  shebang-command@2.0.0:
+    dependencies:
+      shebang-regex: 3.0.0
+
+  shebang-regex@3.0.0: {}
 
   sisteransi@2.0.1: {}
 
@@ -989,6 +1066,10 @@ snapshots:
       tslib: 2.9.1
     transitivePeerDependencies:
       - ts-toolbelt
+
+  which@2.0.2:
+    dependencies:
+      isexe: 2.0.0
 
   wrap-ansi@9.0.2:
     dependencies:

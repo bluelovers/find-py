@@ -1,0 +1,177 @@
+exports[`args before/after the cmd and before/after \`--\` each reach the right place 1`] = `
+{
+  "args": [
+    "--cwd",
+    "D:\\\\project",
+    "--verbose",
+    "pip",
+    "--json",
+    "--",
+    "install",
+    "-r",
+    "requirements.txt"
+  ],
+  "parsed": {
+    "_": [
+      "pip"
+    ],
+    "cwd": "D:\\\\project",
+    "verbose": true,
+    "json": true,
+    "allow-exec": true,
+    "allowExec": true,
+    "--": [
+      "install",
+      "-r",
+      "requirements.txt"
+    ],
+    "$0": "<bin>"
+  },
+  "forwarded": [
+    "install",
+    "-r",
+    "requirements.txt"
+  ]
+}
+`;
+
+exports[`bare \`--\` yields an empty extraction 1`] = `
+{
+  "args": [
+    "run",
+    "--"
+  ],
+  "parsed": {
+    "_": [
+      "run"
+    ],
+    "allow-exec": true,
+    "allowExec": true,
+    "$0": "<bin>"
+  },
+  "forwarded": []
+}
+`;
+
+exports[`cli option names after \`--\` are forwarded untouched 1`] = `
+{
+  "args": [
+    "run",
+    "--",
+    "--json",
+    "--yes",
+    "--cwd",
+    "D:\\\\project"
+  ],
+  "parsed": {
+    "_": [
+      "run"
+    ],
+    "allow-exec": true,
+    "allowExec": true,
+    "--": [
+      "--json",
+      "--yes",
+      "--cwd",
+      "D:\\\\project"
+    ],
+    "$0": "<bin>"
+  },
+  "forwarded": [
+    "--json",
+    "--yes",
+    "--cwd",
+    "D:\\\\project"
+  ]
+}
+`;
+
+exports[`known flags parse while \`--\` keeps command arguments isolated 1`] = `
+{
+  "args": [
+    "--yes",
+    "--dry-run",
+    "--no-allow-exec",
+    "run",
+    "--",
+    "--version"
+  ],
+  "parsed": {
+    "_": [
+      "run"
+    ],
+    "yes": true,
+    "dry-run": true,
+    "dryRun": true,
+    "allow-exec": false,
+    "allowExec": false,
+    "--": [
+      "--version"
+    ],
+    "$0": "<bin>"
+  },
+  "forwarded": [
+    "--version"
+  ]
+}
+`;
+
+exports[`with \`--\`: the segment is extracted and \`_\` stops at the marker 1`] = `
+{
+  "args": [
+    "--json",
+    "pip",
+    "--",
+    "install",
+    "-r",
+    "requirements.txt"
+  ],
+  "parsed": {
+    "_": [
+      "pip"
+    ],
+    "json": true,
+    "allow-exec": true,
+    "allowExec": true,
+    "--": [
+      "install",
+      "-r",
+      "requirements.txt"
+    ],
+    "$0": "<bin>"
+  },
+  "forwarded": [
+    "install",
+    "-r",
+    "requirements.txt"
+  ]
+}
+`;
+
+exports[`without \`--\`: unknown tokens stay in \`_\` and extraction is empty 1`] = `
+{
+  "args": [
+    "--cwd",
+    "D:\\\\project",
+    "run",
+    "--with",
+    "requests",
+    "scanner.py",
+    "./models"
+  ],
+  "parsed": {
+    "_": [
+      "run",
+      "--with",
+      "requests",
+      "scanner.py",
+      "./models"
+    ],
+    "cwd": "D:\\\\project",
+    "allow-exec": true,
+    "allowExec": true,
+    "$0": "<bin>"
+  },
+  "forwarded": []
+}
+`;
