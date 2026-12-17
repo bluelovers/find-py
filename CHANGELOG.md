@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.5](https://github.com/bluelovers/find-py/compare/find-py-cli@1.0.4...find-py-cli@1.0.5) (2026-12-17)
+
+
+
+### 🚨　Tests
+
+* **cli:** 新增 yargs 參數解析的單元測試 ([845f693](https://github.com/bluelovers/find-py/commit/845f693f08459a6e8d8e14b7c81927503b6f832e))
+
+
+
 ## [1.0.4](https://github.com/bluelovers/find-py/compare/find-py-cli@1.0.3...find-py-cli@1.0.4) (2026-12-16)
 
 
